@@ -1,0 +1,26 @@
+name: GeckoTerminal 20-Worker Solana DEX Pull
+
+on:
+  workflow_dispatch:
+
+jobs:
+  pull-shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q pandas pyarrow
+      - run: python3 -u scripts/pull_gt_shard.py ${{ matrix.shard }} 20
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gt-shard-${{ matrix.shard }}
+          path: out/shard_*.parquet
+          retention-days: 7
